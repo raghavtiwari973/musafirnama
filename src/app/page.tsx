@@ -42,18 +42,31 @@ export default function Page() {
 
     // 1. Initial background sync
     cmsStore.syncWithBackend().then(() => {
-      setCmsData(cmsStore.getData());
+      setCmsData({ ...cmsStore.getData() });
     });
 
-    // 2. Real-time reactivity across tabs and within page
+    // 2. Re-sync when user returns to live website tab after editing in Admin
+    const handleFocusSync = () => {
+      if (document.visibilityState === 'visible') {
+        cmsStore.syncWithBackend().then(() => {
+          setCmsData({ ...cmsStore.getData() });
+        });
+      }
+    };
+
+    // 3. Real-time reactivity across tabs and within page
     const handleCmsUpdate = (e: any) => {
       const updated = e.detail || cmsStore.getData();
       setCmsData({ ...updated });
     };
 
     window.addEventListener('prachi-cms-updated', handleCmsUpdate);
+    window.addEventListener('focus', handleFocusSync);
+    document.addEventListener('visibilitychange', handleFocusSync);
     return () => {
       window.removeEventListener('prachi-cms-updated', handleCmsUpdate);
+      window.removeEventListener('focus', handleFocusSync);
+      document.removeEventListener('visibilitychange', handleFocusSync);
     };
   }, []);
 

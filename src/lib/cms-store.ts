@@ -941,7 +941,9 @@ class CmsStore {
     if (!this.isBrowser) return;
 
     try {
-      const res = await fetch(`${API_BASE}/api/v1/public/home`);
+      const res = await fetch(`${API_BASE}/api/v1/public/home?t=${Date.now()}`, {
+        cache: 'no-store',
+      });
       if (res.ok) {
         const json = await res.json();
         const backendData = json.data;
@@ -951,18 +953,75 @@ class CmsStore {
 
         if (backendData.settings) {
           const s = backendData.settings;
-          if (s.site_name) this.data.branding.siteName = s.site_name;
-          if (s.tagline) this.data.branding.tagline = s.tagline;
-          if (s.phone) this.data.branding.phone = s.phone;
-          if (s.whatsapp) this.data.branding.whatsapp = s.whatsapp;
-          if (s.email) this.data.branding.email = s.email;
-          if (s.address) this.data.branding.address = s.address;
-          if (s.hero_headline) this.data.hero.headline = s.hero_headline;
-          if (s.hero_subheadline) this.data.hero.subheadline = s.hero_subheadline;
-          if (s.hero_support) this.data.hero.support = s.hero_support;
-          if (s.hero_badge) this.data.hero.badge = s.hero_badge;
-          if (s.hero_bg_image) this.data.hero.backgroundImage = s.hero_bg_image;
-          changed = true;
+          if (s.site_name) { this.data.branding.siteName = s.site_name; changed = true; }
+          if (s.tagline) { this.data.branding.tagline = s.tagline; changed = true; }
+          if (s.phone) { this.data.branding.phone = s.phone; changed = true; }
+          if (s.whatsapp) { this.data.branding.whatsapp = s.whatsapp; changed = true; }
+          if (s.email) { this.data.branding.email = s.email; changed = true; }
+          if (s.address) { this.data.branding.address = s.address; changed = true; }
+          if (s.nav_plan_cta_text) { this.data.branding.navPlanCtaText = s.nav_plan_cta_text; changed = true; }
+          if (s.nav_whatsapp_text) { this.data.branding.navWhatsAppText = s.nav_whatsapp_text; changed = true; }
+          if (s.plan_trip_action) { this.data.branding.planTripAction = s.plan_trip_action; changed = true; }
+          if (s.plan_trip_whatsapp_message) { this.data.branding.planTripWhatsAppMessage = s.plan_trip_whatsapp_message; changed = true; }
+          if (s.plan_trip_modal_title) { this.data.branding.planTripModalTitle = s.plan_trip_modal_title; changed = true; }
+          if (s.plan_trip_modal_subtitle) { this.data.branding.planTripModalSubtitle = s.plan_trip_modal_subtitle; changed = true; }
+          if (s.hero_headline) { this.data.hero.headline = s.hero_headline; changed = true; }
+          if (s.hero_subheadline) { this.data.hero.subheadline = s.hero_subheadline; changed = true; }
+          if (s.hero_support) { this.data.hero.support = s.hero_support; changed = true; }
+          if (s.hero_badge) { this.data.hero.badge = s.hero_badge; changed = true; }
+          if (s.hero_bg_image) { this.data.hero.backgroundImage = s.hero_bg_image; changed = true; }
+        }
+
+        const sections = backendData.cms_sections;
+        if (sections && typeof sections === 'object') {
+          if (sections.branding) {
+            this.data.branding = { ...this.data.branding, ...sections.branding };
+            changed = true;
+          }
+          if (sections.hero) {
+            this.data.hero = { ...this.data.hero, ...sections.hero };
+            changed = true;
+          }
+          if (sections.travelTiers) {
+            this.data.travelTiers = { ...this.data.travelTiers, ...sections.travelTiers };
+            changed = true;
+          }
+          if (sections.howToBook) {
+            this.data.howToBook = { ...this.data.howToBook, ...sections.howToBook };
+            changed = true;
+          }
+          if (sections.about) {
+            this.data.about = { ...this.data.about, ...sections.about };
+            changed = true;
+          }
+          if (sections.stats) {
+            this.data.stats = { ...this.data.stats, ...sections.stats };
+            changed = true;
+          }
+          if (sections.sectionMeta) {
+            this.data.sectionMeta = { ...this.data.sectionMeta, ...sections.sectionMeta };
+            changed = true;
+          }
+          if (sections.seo) {
+            this.data.seo = { ...this.data.seo, ...sections.seo };
+            changed = true;
+          }
+          if (Array.isArray(sections.packages)) {
+            this.data.packages = sections.packages;
+            changed = true;
+          }
+          if (Array.isArray(sections.destinations)) {
+            this.data.destinations = sections.destinations;
+            changed = true;
+          }
+          if (Array.isArray(sections.services)) {
+            this.data.services = sections.services;
+            changed = true;
+          }
+          if (Array.isArray(sections.testimonials)) {
+            this.data.testimonials = sections.testimonials;
+            changed = true;
+          }
         }
 
         if (changed) {
