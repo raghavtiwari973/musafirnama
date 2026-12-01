@@ -132,7 +132,13 @@ export function TripPlannerModal({ isOpen, onClose, initialData = {}, branding }
 
     try {
       // 1. Submit to FastAPI backend
-      const apiBase = process.env.NEXT_PUBLIC_API_BASE || 'http://localhost:8000';
+      const apiBase =
+        process.env.NEXT_PUBLIC_API_BASE ||
+        (typeof window !== 'undefined' &&
+        window.location.hostname !== 'localhost' &&
+        window.location.hostname !== '127.0.0.1'
+          ? 'https://musafirnama-backend.onrender.com'
+          : 'http://localhost:8000');
       await fetch(`${apiBase}/api/v1/public/enquiries/custom-tour`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

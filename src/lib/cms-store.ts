@@ -861,7 +861,14 @@ export const DEFAULT_CMS_DATA: CmsStoreData = {
 };
 
 const STORAGE_KEY = 'musafirnama_cms_data_v4';
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE || 'http://localhost:8000';
+const PROD_BACKEND_URL = 'https://musafirnama-backend.onrender.com';
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE ||
+  (typeof window !== 'undefined' &&
+  window.location.hostname !== 'localhost' &&
+  window.location.hostname !== '127.0.0.1'
+    ? PROD_BACKEND_URL
+    : 'http://localhost:8000');
 
 class CmsStore {
   private data: CmsStoreData = DEFAULT_CMS_DATA;

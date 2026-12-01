@@ -179,7 +179,13 @@ export function EnquiryModal({ isOpen, onClose, kind, initialData = {} }: Enquir
     let refId = fallbackRefId;
 
     try {
-      const apiBase = process.env.NEXT_PUBLIC_API_BASE || 'http://localhost:8000';
+      const apiBase =
+        process.env.NEXT_PUBLIC_API_BASE ||
+        (typeof window !== 'undefined' &&
+        window.location.hostname !== 'localhost' &&
+        window.location.hostname !== '127.0.0.1'
+          ? 'https://musafirnama-backend.onrender.com'
+          : 'http://localhost:8000');
       const endpoint = `${apiBase}/api/v1/public/enquiries/${kind}`;
 
       const res = await fetch(endpoint, {
